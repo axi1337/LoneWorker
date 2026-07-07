@@ -1,15 +1,80 @@
 <!DOCTYPE html>
-<html>
+<html id="page">
+
 <head>
-    <title>Lone Worker Dashboard</title>
+	<title>Lone Worker</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<script src="https://kit.fontawesome.com/bd309a3bd0.js" crossorigin="anonymous"></script>
+	<link rel="stylesheet" href="https://unpkg.com/cirrus-ui">
+	<link rel="stylesheet" href="style.css">
+
+	<!-- Google Fonts -->
+	<link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,600,700" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet">
 </head>
+
 <body>
+	<div class="u-flex u-flex-column h-screen w-screen u-gap-2 p-2">
 
-<h1>Lone Worker Dashboard</h1>
+		<!-- HEADER -->
+		<div class="frame">
+			<div class="frame__body">
+				<h1>Lone Worker</h1>
+			</div>
+		</div>
 
-<p>Server is working.</p>
+		<!-- CONTENT -->
+		<div class="u-flex u-flex-column u-flex-grow-1 md:u-flex-row u-gap-2">
+			<div class="u-basis-30p">
+				<div class="frame h-100p">
+					<div class="frame__header u-shadow-sm">
+						<div class="frame__title">
+							<p>Statistics</p>
+						</div>
+					</div>
+					<div class="frame__body">
+						aaa
+					</div>
+				</div>
+			</div>
+			<div class="u-basis-70p">
+				<div class="frame h-100p">
+					<div class="frame__header u-shadow-sm">
+						<div class="frame__title">
+							<p>Activity Log</p>
+						</div>
+					</div>
+					<div class="frame__body u-overflow-scroll">
+						<div class="space"></div>
 
-<script src="script.js"></script>
+						<div class="tile bg-green-400 u-border-2 border-green-800 u-round-sm">
+							<div class="tile__icon">
+								<i class="fa-solid fa-circle-check"></i>
+							</div>
+							<div class="tile__container">
+								<div class="tile__title">Successful Check-In</div>
+								<div class="tile__subtitle">18 seconds ago</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- FOOTER -->
+		<div class="frame">
+			<div class="frame__body">
+				Footer
+			</div>
+		</div>
+	</div>
+
+
+	<script src="/socket.io/socket.io.js"></script>
+	<script src="script.js"></script>
 
 </body>
+
 </html>
