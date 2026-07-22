@@ -24,21 +24,22 @@
 }
 .btn-login {
   position: fixed;
-  top: 12px;
+  top: 10px;
   right: 20px;
   z-index: 50;
   display: inline-block;
-  padding: 10px 24px;
+  padding: 8px 20px;
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   background: var(--surface);
   border: 1px solid var(--panel-border);
   border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
   cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 .btn-login:hover {
   background: var(--panel-border);
@@ -143,5 +144,4 @@
   .alarm-message { font-size: 22px; }
   .dashboard { padding: 0 10px; }
   .panel { padding: 14px; }
-  .btn-login { position: static; }
 }
