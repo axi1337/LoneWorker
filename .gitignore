@@ -1,2 +1,9 @@
 node_modules/
 .env
+.vscode/
+.DS_Store
+state.json
+.claude
+.mimocode
+sfx.logicx/
+.vscode

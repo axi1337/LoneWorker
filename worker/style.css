@@ -1,0 +1,252 @@
+/* ── Worker Panel — page-specific styles ───────────────────────── */
+
+/* ── PIN screen ── */
+.pin-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 60px);
+  padding: 20px;
+}
+.pin-panel {
+  width: 100%;
+  max-width: 360px;
+}
+.pin-prompt {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.pin-input {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 24px;
+  text-align: center;
+  letter-spacing: 8px;
+  background: var(--panel-inset);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text-bright);
+  margin-bottom: 12px;
+  outline: none;
+}
+.pin-input:focus {
+  border-color: var(--blue);
+}
+.pin-error {
+  color: var(--red);
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+/* ── Control panel layout ── */
+.control-panel {
+  max-width: 480px;
+  margin: 20px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Readout grid — 3 columns for worker (3 readouts) ── */
+.readout-grid {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* ── Start job form ── */
+.start-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.form-label {
+  font-size: 13px;
+  color: var(--text);
+}
+.form-input {
+  width: 80px;
+  padding: 8px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  text-align: center;
+  background: var(--panel-inset);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  color: var(--text-bright);
+  outline: none;
+}
+.form-input:focus { border-color: var(--blue); }
+
+/* ── Buttons ── */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border: 2px solid var(--panel-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  background: var(--surface);
+  color: var(--text);
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--green);
+  color: var(--bg);
+}
+
+.btn-large {
+  padding: 18px;
+  font-size: 17px;
+  margin-top: 6px;
+}
+
+/* Check-in button — large, prominent */
+.btn-checkin {
+  padding: 24px;
+  font-size: 20px;
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+  margin-bottom: 10px;
+}
+.btn-checkin:hover:not(:disabled) {
+  background: var(--green);
+  color: var(--bg);
+}
+
+.checkin-status {
+  text-align: center;
+  font-size: 13px;
+  padding: 6px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+}
+.checkin-status.sending {
+  background: var(--amber-dim);
+  color: var(--amber);
+}
+.checkin-status.success {
+  background: var(--green-dim);
+  color: var(--green);
+}
+.checkin-status.error {
+  background: var(--red-dim);
+  color: var(--red);
+}
+
+/* Finish button */
+.btn-finish {
+  padding: 14px;
+  background: var(--surface);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.btn-finish:hover:not(:disabled) {
+  background: var(--blue);
+  color: var(--bg);
+}
+
+/* ── Panic / E-stop button ── */
+.btn-panic {
+  position: relative;
+  padding: 28px;
+  font-size: 18px;
+  background: var(--red-dim);
+  border: 3px solid var(--red);
+  color: var(--red);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.panic-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 0;
+  background: var(--red);
+  opacity: 0.55;
+  transition: none;
+}
+.panic-fill.filling {
+  width: 100%;
+  transition: width 3s linear;
+}
+.btn-panic.panic-active {
+  border-color: #ff6b5a;
+  box-shadow: 0 0 20px var(--red-glow), inset 0 0 12px rgba(231, 76, 60, 0.15);
+  animation: panicBorderPulse 0.6s ease-in-out infinite;
+}
+.btn-panic.panic-active .panic-label {
+  font-size: 28px;
+  color: var(--text-bright);
+}
+@keyframes panicBorderPulse {
+  0%, 100% { border-color: #ff6b5a; box-shadow: 0 0 20px var(--red-glow); }
+  50%      { border-color: var(--red); box-shadow: 0 0 35px var(--red-glow); }
+}
+.panic-label {
+  position: relative;
+  z-index: 1;
+  transition: font-size 0.2s;
+}
+.panic-hint {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* ── Finalization ── */
+.finalize-ctrl-panel .readout {
+  margin-bottom: 12px;
+}
+.finalize-ctrl-panel .readout-value {
+  color: var(--amber);
+}
+
+/* ── Alarm panel overrides ── */
+.alarm-ctrl-panel {
+  animation: alarmPulse 1s ease-in-out infinite;
+}
+
+/* ── Responsive ── */
+@media (min-width: 600px) {
+  .control-panel { max-width: 520px; }
+  .btn-checkin { padding: 28px; font-size: 22px; }
+}
+
+@media (max-width: 480px) {
+  .header-title { font-size: 15px; }
+  .header-sub { display: none; }
+  .status-text { font-size: 20px; }
+  .readout-value { font-size: 16px; }
+  .btn-checkin { padding: 20px; font-size: 18px; }
+  .btn-panic { padding: 22px; font-size: 16px; }
+}

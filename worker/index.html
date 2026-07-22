@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lone Worker — Worker Panel</title>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-led" id="header-led"></div>
+    <h1 class="header-title">LONE WORKER</h1>
+    <span class="header-sub">CONTROL PANEL</span>
+  </header>
+
+  <!-- PIN ENTRY SCREEN -->
+  <div id="pin-screen" class="pin-screen">
+    <div class="panel pin-panel">
+      <div class="panel-label">AUTHENTICATION</div>
+      <p class="pin-prompt">Enter your worker PIN to continue.</p>
+      <form id="pin-form">
+        <input type="password" id="pin-input" class="pin-input"
+               placeholder="PIN" inputmode="numeric" autocomplete="off">
+        <button type="submit" class="btn btn-primary">UNLOCK</button>
+      </form>
+      <p id="pin-error" class="pin-error hidden">Invalid PIN. Try again.</p>
+    </div>
+  </div>
+
+  <!-- MAIN CONTROL PANEL (shown after PIN verified) -->
+  <main id="control-panel" class="control-panel hidden">
+
+    <!-- ── Status readout ── -->
+    <section class="panel status-panel">
+      <div class="panel-label">STATUS</div>
+      <div class="status-display">
+        <div class="led-cluster">
+          <div class="led led-green"  id="led-green"></div>
+          <div class="led led-amber"  id="led-amber"></div>
+          <div class="led led-red"    id="led-red"></div>
+        </div>
+        <div class="status-text" id="status-text">--</div>
+      </div>
+    </section>
+
+    <!-- ── Job info (visible during active job) ── -->
+    <section class="panel info-panel hidden" id="info-panel">
+      <div class="panel-label">JOB INFO</div>
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="readout-label">ELAPSED</div>
+          <div class="readout-value" id="elapsed">--:--:--</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">NEXT CHECK-IN</div>
+          <div class="readout-value countdown" id="next-checkin">--:--</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">LAST CHECK-IN</div>
+          <div class="readout-value" id="last-checkin">--:--</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Start job form (visible when inactive) ── -->
+    <section class="panel start-panel" id="start-panel">
+      <div class="panel-label">START NEW JOB</div>
+      <form id="start-form" class="start-form">
+        <div class="form-row">
+          <label class="form-label" for="interval">Check-in interval (min)</label>
+          <input type="number" id="interval" class="form-input" value="10" min="1" max="30">
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="grace">Grace period (min)</label>
+          <input type="number" id="grace" class="form-input" value="5" min="1" max="10">
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="finalization">Finalization hold (min)</label>
+          <input type="number" id="finalization" class="form-input" value="15" min="10" max="60">
+        </div>
+        <button type="submit" class="btn btn-primary btn-large">START JOB</button>
+      </form>
+    </section>
+
+    <!-- ── Active job controls ── -->
+    <section class="panel controls-panel hidden" id="controls-panel">
+      <div class="panel-label">CONTROLS</div>
+
+      <button id="btn-checkin" class="btn btn-checkin">
+        &#10003; CHECK IN
+      </button>
+      <div id="checkin-status" class="checkin-status hidden"></div>
+
+      <button id="btn-finish" class="btn btn-finish">
+        MARK JOB FINISHED
+      </button>
+    </section>
+
+    <!-- ── Finalization controls ── -->
+    <section class="panel finalize-ctrl-panel hidden" id="finalize-ctrl-panel">
+      <div class="panel-label">FINALIZATION</div>
+      <p class="finalize-msg">Safety holding period active. Wait for countdown to complete.</p>
+      <div class="readout">
+        <div class="readout-label">FINALIZE AVAILABLE IN</div>
+        <div class="readout-value countdown" id="finalize-countdown">--:--</div>
+      </div>
+      <button id="btn-finalize" class="btn btn-primary btn-large" disabled>
+        FINALIZE JOB
+      </button>
+    </section>
+
+    <!-- ── Alert state display (failed / panic) ── -->
+    <section class="panel alarm-ctrl-panel hidden" id="alarm-ctrl-panel">
+      <div class="panel-label">&#9888; ALARM ACTIVE</div>
+      <div class="alarm-message" id="alarm-message">ALERT</div>
+      <button id="btn-reset" class="btn btn-finish">RESET TO INACTIVE</button>
+    </section>
+
+    <!-- ── PANIC / E-STOP button ── -->
+    <section class="panel panic-section hidden" id="panic-section">
+      <div class="panel-label">EMERGENCY</div>
+      <button id="btn-panic" class="btn btn-panic">
+        <div class="panic-fill" id="panic-fill"></div>
+        <span class="panic-label" id="panic-label">&#9888; HOLD FOR E-STOP</span>
+      </button>
+      <p class="panic-hint">Press and hold for 3 seconds to trigger emergency alert.</p>
+    </section>
+
+  </main>
+
+  <script src="/shared.js"></script>
+  <script src="worker.js"></script>
+</body>
+</html>

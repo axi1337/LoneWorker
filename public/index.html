@@ -1,80 +1,105 @@
 <!DOCTYPE html>
-<html id="page">
-
+<html lang="en">
 <head>
-	<title>Lone Worker</title>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="https://kit.fontawesome.com/bd309a3bd0.js" crossorigin="anonymous"></script>
-	<link rel="stylesheet" href="https://unpkg.com/cirrus-ui">
-	<link rel="stylesheet" href="style.css">
-
-	<!-- Google Fonts -->
-	<link href="https://fonts.googleapis.com/css?family=Nunito+Sans:200,300,400,600,700" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lone Worker — Status</title>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-	<div class="u-flex u-flex-column h-screen w-screen u-gap-2 p-2">
 
-		<!-- HEADER -->
-		<div class="frame">
-			<div class="frame__body">
-				<h1>Lone Worker</h1>
-			</div>
-		</div>
+  <header class="header">
+    <div class="header-led" id="header-led"></div>
+    <h1 class="header-title">LONE WORKER</h1>
+    <span class="header-sub">STATUS MONITOR</span>
+  </header>
 
-		<!-- CONTENT -->
-		<div class="u-flex u-flex-column u-flex-grow-1 md:u-flex-row u-gap-2">
-			<div class="u-basis-30p">
-				<div class="frame h-100p">
-					<div class="frame__header u-shadow-sm">
-						<div class="frame__title">
-							<p>Statistics</p>
-						</div>
-					</div>
-					<div class="frame__body">
-						aaa
-					</div>
-				</div>
-			</div>
-			<div class="u-basis-70p">
-				<div class="frame h-100p">
-					<div class="frame__header u-shadow-sm">
-						<div class="frame__title">
-							<p>Activity Log</p>
-						</div>
-					</div>
-					<div class="frame__body u-overflow-scroll">
-						<div class="space"></div>
+  <main class="dashboard">
 
-						<div class="tile bg-green-400 u-border-2 border-green-800 u-round-sm">
-							<div class="tile__icon">
-								<i class="fa-solid fa-circle-check"></i>
-							</div>
-							<div class="tile__container">
-								<div class="tile__title">Successful Check-In</div>
-								<div class="tile__subtitle">18 seconds ago</div>
-							</div>
-						</div>
+    <!-- ── Status indicator panel ── -->
+    <section class="panel status-panel" id="status-panel">
+      <div class="panel-label">SYSTEM STATUS</div>
+      <div class="status-display">
+        <div class="led-cluster">
+          <div class="led led-green"  id="led-green"></div>
+          <div class="led led-amber"  id="led-amber"></div>
+          <div class="led led-red"    id="led-red"></div>
+        </div>
+        <div class="status-text" id="status-text">OFFLINE</div>
+      </div>
+    </section>
 
-					</div>
-				</div>
-			</div>
-		</div>
+    <!-- ── Info readout (visible when a job is active) ── -->
+    <section class="panel info-panel hidden" id="info-panel">
+      <div class="panel-label">JOB DETAILS</div>
 
-		<!-- FOOTER -->
-		<div class="frame">
-			<div class="frame__body">
-				Footer
-			</div>
-		</div>
-	</div>
+      <div class="readout-grid">
+        <div class="readout">
+          <div class="readout-label">JOB STARTED</div>
+          <div class="readout-value" id="job-started">--:--</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">ELAPSED</div>
+          <div class="readout-value" id="elapsed">--:--:--</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">LAST CHECK-IN</div>
+          <div class="readout-value" id="last-checkin">--:--</div>
+        </div>
+        <div class="readout">
+          <div class="readout-label">NEXT CHECK-IN</div>
+          <div class="readout-value countdown" id="next-checkin">--:--</div>
+        </div>
+      </div>
+    </section>
 
+    <!-- ── Finalization panel ── -->
+    <section class="panel finalize-panel hidden" id="finalize-panel">
+      <div class="panel-label">FINALIZATION HOLD</div>
+      <p class="finalize-msg">
+        Worker has marked the job finished. Safety holding period active.
+      </p>
+      <div class="readout">
+        <div class="readout-label">FINALIZE AVAILABLE IN</div>
+        <div class="readout-value countdown" id="finalize-countdown">--:--</div>
+      </div>
+    </section>
 
-	<script src="/socket.io/socket.io.js"></script>
-	<script src="script.js"></script>
+    <!-- ── Check-in log (visible when job is active) ── -->
+    <section class="panel log-panel hidden" id="log-panel">
+      <div class="panel-label">CHECK-IN LOG</div>
+      <ul class="log-list" id="log-list"></ul>
+      <p class="log-empty" id="log-empty">No check-ins yet.</p>
+    </section>
 
+    <!-- ── Alarm panel (inline, shown in dashboard flow) ── -->
+    <section class="panel alarm-panel hidden" id="alarm-panel">
+      <div class="panel-label">&#9888; ALARM</div>
+      <div class="alarm-message" id="alarm-message">ALERT</div>
+    </section>
+
+    <!-- ── Inactive / offline panel ── -->
+    <section class="panel offline-panel" id="offline-panel">
+      <div class="panel-label">STANDBY</div>
+      <p class="offline-msg">No active job. System is on standby.</p>
+      <a href="/worker" class="btn-login">LOG IN TO WORKER PANEL</a>
+    </section>
+
+  </main>
+
+  <!-- Full-screen alarm overlay -->
+  <div class="alarm-overlay hidden" id="alarm-overlay">
+    <div class="alarm-overlay-icon">&#9888;</div>
+    <div class="alarm-overlay-title" id="alarm-overlay-title">ALARM</div>
+    <div class="alarm-overlay-msg" id="alarm-overlay-msg">An alarm has been triggered.</div>
+    <button class="btn alarm-overlay-ack" id="alarm-ack">ACKNOWLEDGE</button>
+  </div>
+
+  <audio id="alarm-audio" src="/sounds/alarm.wav" loop preload="auto"></audio>
+  <audio id="ack-audio" src="/sounds/ack.wav" preload="auto"></audio>
+
+  <script src="/shared.js"></script>
+  <script src="public.js"></script>
 </body>
-
 </html>

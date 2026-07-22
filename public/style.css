@@ -1,0 +1,146 @@
+/* ── Public Status Page — page-specific styles ─────────────────── */
+
+/* ── Dashboard layout ── */
+.dashboard {
+  max-width: 680px;
+  margin: 20px auto;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── Finalization panel ── */
+.finalize-panel .readout-value {
+  color: var(--amber);
+}
+
+/* ── Offline panel ── */
+.offline-msg {
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+.btn-login {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-block;
+  padding: 10px 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-login:hover {
+  background: var(--panel-border);
+  color: var(--text-bright);
+}
+
+/* ── Check-in log ── */
+.log-list {
+  list-style: none;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.log-list li {
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text);
+  border-bottom: 1px solid var(--panel-border);
+  display: flex;
+  justify-content: space-between;
+}
+.log-list li:last-child { border-bottom: none; }
+.log-index { color: var(--label); margin-right: 10px; }
+.log-empty {
+  color: var(--text-dim);
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* ── Alarm panel pulsing ── */
+.alarm-pulse {
+  animation: alarmPulse 1s ease-in-out infinite;
+}
+
+/* ── Full-screen alarm overlay ── */
+.alarm-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 300;
+  background: var(--red-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+  animation: alarmPulse 1s ease-in-out infinite;
+}
+.alarm-overlay-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+  animation: alarmIconPulse 0.5s ease-in-out infinite alternate;
+}
+.alarm-overlay-title {
+  font-family: var(--font-mono);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+.alarm-overlay-msg {
+  font-size: 18px;
+  color: var(--text);
+  line-height: 1.5;
+  max-width: 500px;
+  margin-bottom: 32px;
+}
+.alarm-overlay-ack {
+  padding: 16px 48px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: var(--surface);
+  border: 2px solid var(--amber);
+  color: var(--amber);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.alarm-overlay-ack:hover:not(:disabled) {
+  background: var(--amber);
+  color: var(--bg);
+}
+.alarm-overlay-ack:disabled {
+  border-color: var(--panel-border);
+  color: var(--text-dim);
+  cursor: default;
+}
+@keyframes alarmIconPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.15); }
+}
+
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .header-title { font-size: 15px; }
+  .header-sub { display: none; }
+  .status-text { font-size: 20px; }
+  .readout-value { font-size: 16px; }
+  .alarm-message { font-size: 22px; }
+  .dashboard { padding: 0 10px; }
+  .panel { padding: 14px; }
+  .btn-login { position: static; }
+}

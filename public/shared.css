@@ -1,0 +1,246 @@
+/* ── Shared styles for Lone Worker (public + worker pages) ──────── */
+
+/* ── Color palette and tokens ── */
+:root {
+  --bg:            #0b0e13;
+  --panel-bg:      #131820;
+  --panel-border:  #2a3545;
+  --panel-inset:   #0a0d11;
+  --surface:       #1a2030;
+  --text:          #c8d0dc;
+  --text-dim:      #6a7888;
+  --text-bright:   #eef1f5;
+  --label:         #5a6a7e;
+
+  --green:         #2ecc71;
+  --green-dim:     #1a5c35;
+  --green-glow:    rgba(46, 204, 113, 0.45);
+  --amber:         #e6a817;
+  --amber-dim:     #5c4a10;
+  --amber-glow:    rgba(230, 168, 23, 0.45);
+  --red:           #e74c3c;
+  --red-dim:       #5c1a14;
+  --red-glow:      rgba(231, 76, 60, 0.5);
+  --blue:          #3b8eea;
+
+  --radius:        6px;
+  --font-mono:     ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-sans:     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+/* ── Connection error banner (brief disconnection) ── */
+.conn-banner {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: var(--red-dim);
+  border-bottom: 2px solid var(--red);
+  color: var(--text-bright);
+  text-align: center;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.conn-banner .conn-icon { margin-right: 6px; }
+
+/* ── Full-screen connection error (sustained outage) ── */
+.conn-fullscreen {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 200;
+  background: var(--red-dim);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px;
+}
+.conn-fullscreen-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+.conn-fullscreen-title {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-bright);
+  margin-bottom: 12px;
+}
+.conn-fullscreen-msg {
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.5;
+  max-width: 400px;
+}
+
+/* ── Header bar ── */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--panel-bg);
+  border-bottom: 2px solid var(--panel-border);
+}
+.header-led {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--green-dim);
+  border: 1px solid var(--panel-border);
+  flex-shrink: 0;
+}
+.header-led.active  { background: var(--green); box-shadow: 0 0 8px var(--green-glow); }
+.header-led.warning { background: var(--amber); box-shadow: 0 0 8px var(--amber-glow); }
+.header-led.danger  { background: var(--red);   box-shadow: 0 0 8px var(--red-glow); }
+
+.header-title {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 2px;
+}
+.header-sub {
+  font-size: 11px;
+  color: var(--label);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+/* ── Panel component ── */
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.03),
+              0 2px 8px rgba(0,0,0,0.3);
+}
+.panel-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--label);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+/* ── Finalization message ── */
+.finalize-msg {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* ── Status display ── */
+.status-display {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.led-cluster {
+  display: flex;
+  gap: 10px;
+}
+.led {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--panel-border);
+  transition: all 0.3s;
+}
+.led-green  { background: var(--green-dim); }
+.led-amber  { background: var(--amber-dim); }
+.led-red    { background: var(--red-dim); }
+
+.led-green.on  { background: var(--green); box-shadow: 0 0 12px var(--green-glow); }
+.led-amber.on  { background: var(--amber); box-shadow: 0 0 12px var(--amber-glow); }
+.led-red.on    { background: var(--red);   box-shadow: 0 0 12px var(--red-glow); }
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-bright);
+  letter-spacing: 1px;
+}
+
+/* ── Readout grid ── */
+.readout-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.readout {
+  background: var(--panel-inset);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  padding: 12px;
+}
+.readout-label {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--label);
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+.readout-value {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+.readout-value.countdown { color: var(--green); }
+
+/* ── Alarm panel ── */
+.alarm-panel,
+.alarm-ctrl-panel {
+  border-color: var(--red);
+  background: var(--red-dim);
+}
+.alarm-panel .panel-label,
+.alarm-ctrl-panel .panel-label {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+.alarm-message {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-bright);
+  text-align: center;
+  padding: 16px 0;
+}
+
+/* ── State-specific colors for status text ── */
+.status-text.state-inactive     { color: var(--text-dim); }
+.status-text.state-in-job       { color: var(--green); }
+.status-text.state-check-in-due { color: var(--amber); }
+.status-text.state-failed-checkin,
+.status-text.state-panic,
+.status-text.state-not-finalized { color: var(--red); }
+.status-text.state-finalizing    { color: var(--amber); }
+
+/* State-specific countdown colors */
+.state-check-in-due .countdown { color: var(--amber) !important; }
+
+@keyframes alarmPulse {
+  0%, 100% { background: var(--red-dim); }
+  50%      { background: rgba(231, 76, 60, 0.35); }
+}
