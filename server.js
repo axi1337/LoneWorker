@@ -14,6 +14,7 @@ const wss = new WebSocket.Server({ server });
 
 const PORT = process.env.PORT || 3000;
 const PIN = process.env.WORKER_PIN || '1234';
+const MS_PER_MINUTE = 60 * 1000;
 
 // ─── In-memory state (single source of truth) ───────────────────────
 
@@ -99,8 +100,8 @@ function scheduleTimers() {
 
 function startJob(settings) {
   const now = new Date().toISOString();
-  const intervalMs = settings.intervalMinutes * 60 * 1000;
-  const graceMs = settings.graceMinutes * 60 * 1000;
+  const intervalMs = settings.intervalMinutes * MS_PER_MINUTE;
+  const graceMs = settings.graceMinutes * MS_PER_MINUTE;
   const deadlines = computeJobDeadlines(intervalMs, graceMs);
 
   state.status = 'in-job';
@@ -126,7 +127,7 @@ function checkIn() {
     return { ok: false, reason: 'Cannot check in right now (status: ' + state.status + ')' };
   }
 
-  const graceMs = state.settings.graceMinutes * 60 * 1000;
+  const graceMs = state.settings.graceMinutes * MS_PER_MINUTE;
 
   if (state.nextCheckInDueAt) {
     const windowOpensAt = new Date(state.nextCheckInDueAt).getTime() - graceMs / 2;
@@ -136,7 +137,7 @@ function checkIn() {
   }
 
   const now = new Date().toISOString();
-  const intervalMs = state.settings.intervalMinutes * 60 * 1000;
+  const intervalMs = state.settings.intervalMinutes * MS_PER_MINUTE;
   const deadlines = computeJobDeadlines(intervalMs, graceMs);
 
   state.status = 'in-job';
@@ -197,7 +198,7 @@ function finalizeJob() {
   if (state.status !== 'finalizing') return false;
 
   const now = Date.now();
-  const finMs = state.settings.finalizationMinutes * 60 * 1000;
+  const finMs = state.settings.finalizationMinutes * MS_PER_MINUTE;
   const availableAt = new Date(state.finalizingStartedAt).getTime() + finMs;
   if (now < availableAt) return false;
 
@@ -352,7 +353,7 @@ const heartbeat = setInterval(function () {
   wss.clients.forEach(function (client) {
     if (client.isAlive === false) { return client.terminate(); }
     client.isAlive = false;
-    try { client.ping(); } catch (e) {}
+    try { client.ping(); } catch {}
   });
   broadcast();
 }, HEARTBEAT_MS);

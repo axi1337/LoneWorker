@@ -69,11 +69,6 @@
   font-style: italic;
 }
 
-/* ── Alarm panel pulsing ── */
-.alarm-pulse {
-  animation: alarmPulse 1s ease-in-out infinite;
-}
-
 /* ── Full-screen alarm overlay ── */
 .alarm-overlay {
   position: fixed;
@@ -132,31 +127,6 @@
 @keyframes alarmIconPulse {
   from { transform: scale(1); }
   to   { transform: scale(1.15); }
-}
-
-
-/* ── Audio-enable notice ── */
-.sound-notice {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 90;
-  padding: 10px 18px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius);
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-}
-.sound-notice:hover {
-  color: var(--text-bright);
-  border-color: var(--text-dim);
 }
 
 

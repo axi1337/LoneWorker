@@ -163,7 +163,6 @@
 
 /* Finish button */
 .btn-finish {
-  padding: 14px;
   background: var(--surface);
   border-color: var(--blue);
   color: var(--blue);

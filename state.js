@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const STATE_FILE = path.join(__dirname, 'state.json');
+const MS_PER_MINUTE = 60 * 1000;
 
 function createDefaultState() {
   return {
@@ -59,9 +60,9 @@ function computeJobDeadlines(intervalMs, graceMs) {
 }
 
 function computeFinalizeWindowEndsAt(state) {
-  const finMs = state.settings.finalizationMinutes * 60 * 1000;
-  const windowMs = state.settings.graceMinutes * 2 * 60 * 1000;
+  const finMs = state.settings.finalizationMinutes * MS_PER_MINUTE;
+  const windowMs = state.settings.graceMinutes * 2 * MS_PER_MINUTE;
   return new Date(state.finalizingStartedAt).getTime() + finMs + windowMs;
 }
 
-module.exports = { createDefaultState, saveState, loadState, STATE_FILE, computeJobDeadlines, computeFinalizeWindowEndsAt };
+module.exports = { createDefaultState, saveState, loadState, computeJobDeadlines, computeFinalizeWindowEndsAt };

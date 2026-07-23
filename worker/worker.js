@@ -10,28 +10,17 @@
   const pinInput       = document.getElementById('pin-input');
   const pinError       = document.getElementById('pin-error');
   const controlPanel   = document.getElementById('control-panel');
-  const headerLed      = document.getElementById('header-led');
-  const ledGreen       = document.getElementById('led-green');
-  const ledAmber       = document.getElementById('led-amber');
-  const ledRed         = document.getElementById('led-red');
-  const statusText     = document.getElementById('status-text');
-  const infoPanel      = document.getElementById('info-panel');
   const elapsedEl      = document.getElementById('elapsed');
   const nextCheckinEl  = document.getElementById('next-checkin');
   const lastCheckinEl  = document.getElementById('last-checkin');
-  const startPanel     = document.getElementById('start-panel');
   const startForm      = document.getElementById('start-form');
-  const controlsPanel  = document.getElementById('controls-panel');
   const btnCheckin     = document.getElementById('btn-checkin');
   const checkinStatus  = document.getElementById('checkin-status');
   const btnFinish      = document.getElementById('btn-finish');
-  const finalizeCtrl   = document.getElementById('finalize-ctrl-panel');
   const finalizeCount  = document.getElementById('finalize-countdown');
   const btnFinalize    = document.getElementById('btn-finalize');
-  const alarmCtrl      = document.getElementById('alarm-ctrl-panel');
   const alarmMessage   = document.getElementById('alarm-message');
   const btnReset       = document.getElementById('btn-reset');
-  const panicSection   = document.getElementById('panic-section');
   const btnPanic       = document.getElementById('btn-panic');
   const panicFill      = document.getElementById('panic-fill');
   const panicLabel     = document.getElementById('panic-label');
@@ -44,13 +33,7 @@
 
   const PANEL_IDS = ['info-panel', 'start-panel', 'controls-panel', 'finalize-ctrl-panel', 'alarm-ctrl-panel', 'panic-section'];
 
-  const headerEls = {
-    ledGreen: ledGreen,
-    ledAmber: ledAmber,
-    ledRed: ledRed,
-    headerLed: headerLed,
-    statusText: statusText
-  };
+  const headerEls = LW.getHeaderEls();
 
   // ── WebSocket connection (shared module, deferred until after PIN auth) ──
 
@@ -161,36 +144,22 @@
 
   function tick() {
     if (!currentState) return;
+    if (!LW.tickCommon(conn, currentState, elapsedEl)) return;
 
-    // Connection-loss escalation must keep running in every state.
-    if (conn.isDisconnected()) conn.checkDisconnection();
-
-    // Only these states have a live countdown; skip the per-second work otherwise.
-    const s = currentState.status;
-    if (s !== 'in-job' && s !== 'check-in-due' && s !== 'finalizing') return;
-
-    // Elapsed
-    elapsedEl.textContent = LW.computeElapsed(currentState) || '--:--:--';
-
-    // Next check-in countdown + check-in button state
-    const checkin = LW.computeCheckInCountdown(currentState);
-    if (checkin) {
-      nextCheckinEl.textContent = checkin.text;
-      nextCheckinEl.style.color = checkin.color;
-
-      const windowOpen = isCheckInWindowOpen();
+    // Next check-in countdown + check-in button state.
+    // Inside this branch the status is in-job/check-in-due, so a single
+    // window-open lookup reproduces isCheckInWindowOpen() exactly.
+    if (LW.renderCheckInCountdown(currentState, nextCheckinEl)) {
+      const windowOpensAt = LW.getCheckInWindowOpensAt(currentState);
+      const windowOpen = Date.now() >= windowOpensAt;
       btnCheckin.disabled = !windowOpen;
       if (!windowOpen) {
-        const windowOpensAt = LW.getCheckInWindowOpensAt(currentState);
         if (windowOpensAt) {
           btnCheckin.textContent = 'WINDOW OPENS IN ' + LW.formatDuration(windowOpensAt - Date.now());
         }
       } else {
         btnCheckin.textContent = '\u2713 CHECK IN';
       }
-    } else {
-      nextCheckinEl.textContent = '--:--';
-      nextCheckinEl.style.color = '';
     }
 
     // Finalization countdown

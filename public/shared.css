@@ -209,12 +209,10 @@ body {
 .readout-value.countdown { color: var(--green); }
 
 /* ── Alarm panel ── */
-.alarm-panel,
 .alarm-ctrl-panel {
   border-color: var(--red);
   background: var(--red-dim);
 }
-.alarm-panel .panel-label,
 .alarm-ctrl-panel .panel-label {
   color: var(--red);
   border-bottom-color: var(--red);

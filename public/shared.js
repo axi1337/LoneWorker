@@ -188,6 +188,16 @@ LW.STATUS_CONFIG = {
   'finalizing':     { text: 'FINALIZING',        led: 'amber',  header: 'warning', cssClass: 'state-finalizing' }
 };
 
+LW.getHeaderEls = function () {
+  return {
+    ledGreen:  document.getElementById('led-green'),
+    ledAmber:  document.getElementById('led-amber'),
+    ledRed:    document.getElementById('led-red'),
+    headerLed: document.getElementById('header-led'),
+    statusText: document.getElementById('status-text')
+  };
+};
+
 LW.renderHeader = function (state, els) {
   const cfg = LW.STATUS_CONFIG[state.status];
   if (!cfg) return;
@@ -225,6 +235,31 @@ LW.computeElapsed = function (state) {
   const s = state.status;
   if (!state.jobStartedAt || s === 'inactive' || s === 'finalizing' || s === 'not-finalized') return null;
   return LW.formatDuration(Date.now() - new Date(state.jobStartedAt).getTime());
+};
+
+// Shared per-second tick prologue used by both pages: runs the connection-loss
+// escalation, gates to states with a live countdown, and updates elapsed.
+// Returns false when the caller should stop (no live countdown this tick).
+LW.tickCommon = function (conn, state, elapsedEl) {
+  if (conn.isDisconnected()) conn.checkDisconnection();
+  const s = state.status;
+  if (s !== 'in-job' && s !== 'check-in-due' && s !== 'finalizing') return false;
+  elapsedEl.textContent = LW.computeElapsed(state) || '--:--:--';
+  return true;
+};
+
+// Renders the next-check-in text/color (shared by both pages) and returns the
+// computed countdown object (or null) so callers can layer page-specific UI.
+LW.renderCheckInCountdown = function (state, nextCheckinEl) {
+  const checkin = LW.computeCheckInCountdown(state);
+  if (checkin) {
+    nextCheckinEl.textContent = checkin.text;
+    nextCheckinEl.style.color = checkin.color;
+  } else {
+    nextCheckinEl.textContent = '--:--';
+    nextCheckinEl.style.color = '';
+  }
+  return checkin;
 };
 
 LW.computeCheckInCountdown = function (state) {

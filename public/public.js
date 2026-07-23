@@ -5,11 +5,6 @@
 
   // ── DOM references ──
 
-  const headerLed      = document.getElementById('header-led');
-  const ledGreen       = document.getElementById('led-green');
-  const ledAmber       = document.getElementById('led-amber');
-  const ledRed         = document.getElementById('led-red');
-  const statusText     = document.getElementById('status-text');
   const infoPanel      = document.getElementById('info-panel');
   const jobStartedEl   = document.getElementById('job-started');
   const elapsedEl      = document.getElementById('elapsed');
@@ -18,16 +13,13 @@
   const logPanel       = document.getElementById('log-panel');
   const logList        = document.getElementById('log-list');
   const logEmpty       = document.getElementById('log-empty');
-  const finalizePanel  = document.getElementById('finalize-panel');
   const finalizeCount  = document.getElementById('finalize-countdown');
-  const offlinePanel   = document.getElementById('offline-panel');
   const alarmOverlay   = document.getElementById('alarm-overlay');
   const alarmOverTitle = document.getElementById('alarm-overlay-title');
   const alarmOverMsg   = document.getElementById('alarm-overlay-msg');
   const alarmAck       = document.getElementById('alarm-ack');
   const alarmAudio     = document.getElementById('alarm-audio');
   const ackAudio       = document.getElementById('ack-audio');
-  const soundNotice    = document.getElementById('sound-notice');
 
   let currentState = null;
   let alarmAcknowledged = false;
@@ -35,13 +27,7 @@
 
   const PANEL_IDS = ['info-panel', 'log-panel', 'finalize-panel', 'offline-panel'];
 
-  const headerEls = {
-    ledGreen: ledGreen,
-    ledAmber: ledAmber,
-    ledRed: ledRed,
-    headerLed: headerLed,
-    statusText: statusText
-  };
+  const headerEls = LW.getHeaderEls();
 
   // ── WebSocket connection (shared module) ──
 
@@ -58,10 +44,9 @@
   }
 
   function render(state, prevState) {
-    var prevAlarm = prevState && isAlarmState(prevState.status);
     var nowAlarm = isAlarmState(state.status);
 
-    if (nowAlarm && (!prevAlarm || (prevState && prevState.status !== state.status))) {
+    if (nowAlarm && (!prevState || prevState.status !== state.status)) {
       alarmAcknowledged = false;
     }
 
@@ -144,26 +129,9 @@
 
   function tick() {
     if (!currentState) return;
+    if (!LW.tickCommon(conn, currentState, elapsedEl)) return;
 
-    // Connection-loss escalation must keep running in every state.
-    if (conn.isDisconnected()) conn.checkDisconnection();
-
-    // Only these states have a live countdown; skip the per-second work otherwise.
-    const s = currentState.status;
-    if (s !== 'in-job' && s !== 'check-in-due' && s !== 'finalizing') return;
-
-    // Elapsed time since job started
-    elapsedEl.textContent = LW.computeElapsed(currentState) || '--:--:--';
-
-    // Next check-in countdown
-    const checkin = LW.computeCheckInCountdown(currentState);
-    if (checkin) {
-      nextCheckinEl.textContent = checkin.text;
-      nextCheckinEl.style.color = checkin.color;
-    } else {
-      nextCheckinEl.textContent = '--:--';
-      nextCheckinEl.style.color = '';
-    }
+    LW.renderCheckInCountdown(currentState, nextCheckinEl);
 
     // Finalization countdown
     const fin = LW.computeFinalizeCountdown(currentState);
@@ -197,12 +165,8 @@
   function playAlarm() {
     try {
       alarmAudio.currentTime = 0;
-      alarmAudio.play().catch(function () {
-        showSoundNotice('⚠ SOUND BLOCKED — click anywhere to enable');
-      });
-    } catch (e) {
-      showSoundNotice('⚠ SOUND BLOCKED — click anywhere to enable');
-    }
+      alarmAudio.play().catch(function () {});
+    } catch (e) { /* ignore */ }
   }
 
   function stopAlarm() {
@@ -225,23 +189,14 @@
   });
 
   // ── Audio unlock (browsers block autoplay until a user gesture) ──
-  // The public monitor is passive, so prime audio on first interaction and
-  // show a visible notice until then — an alarm must never be silent.
-  function showSoundNotice(text) {
-    if (!soundNotice) return;
-    soundNotice.textContent = text;
-    soundNotice.classList.remove('hidden');
-  }
-  function hideSoundNotice() {
-    if (soundNotice) soundNotice.classList.add('hidden');
-  }
+  // The public monitor is passive, so prime the audio on the first interaction
+  // anywhere on the page — an alarm must never be silently blocked.
   function unlockAudio() {
     if (audioUnlocked) return;
     audioUnlocked = true;
     document.removeEventListener('click', unlockAudio);
     document.removeEventListener('keydown', unlockAudio);
     document.removeEventListener('touchstart', unlockAudio);
-    hideSoundNotice();
     if (currentState && isAlarmState(currentState.status) && !alarmAcknowledged) {
       playAlarm();  // an alarm is already active — start it under this gesture
     } else {
@@ -253,7 +208,6 @@
   document.addEventListener('click', unlockAudio);
   document.addEventListener('keydown', unlockAudio);
   document.addEventListener('touchstart', unlockAudio, { passive: true });
-  showSoundNotice('🔊 Click anywhere to enable alarm sound');
 
   conn.connect();
   setInterval(tick, 1000);
