@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lone-worker",
+  "main": "src/index.js",
+  "compatibility_date": "2025-07-01",
+
+  // Static frontend (built into ./dist by `npm run build:assets`).
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Force the Worker to run for API/WS routes (assets are served first by default).
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Single global Durable Object holding the state machine + WebSocket clients.
+  "durable_objects": {
+    "bindings": [
+      { "name": "WORKER_DO", "class_name": "LoneWorkerDO" }
+    ]
+  },
+
+  // New DOs must use the SQLite backend (also the only free-tier-eligible option).
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["LoneWorkerDO"] }
+  ]
+
+  // WORKER_PIN is a SECRET, not a var:
+  //   npx wrangler secret put WORKER_PIN
+  // For local dev it is read from .dev.vars (gitignored).
+}

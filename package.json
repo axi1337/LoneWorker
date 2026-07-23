@@ -5,7 +5,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "reset": "node -e \"const fs = require('fs'); try { fs.unlinkSync('state.json'); console.log('state.json deleted — next start will begin in inactive state.'); } catch(e) { console.log('No state.json to delete — already clean.'); }\""
+    "reset": "node -e \"const fs = require('fs'); try { fs.unlinkSync('state.json'); console.log('state.json deleted — next start will begin in inactive state.'); } catch(e) { console.log('No state.json to delete — already clean.'); }\"",
+    "build:assets": "rm -rf dist && mkdir -p dist/worker dist/sounds && cp public/*.html public/*.js public/*.css dist/ && cp worker/* dist/worker/ && cp sounds/*.wav dist/sounds/",
+    "cf:dev": "npm run build:assets && wrangler dev",
+    "cf:deploy": "npm run build:assets && wrangler deploy"
   },
   "dependencies": {
     "dotenv": "^16.4.0",
@@ -14,5 +17,8 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.113.0"
   }
 }

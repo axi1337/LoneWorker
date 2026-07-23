@@ -7,3 +7,6 @@ state.json
 .mimocode
 sfx.logicx/
 .vscode
+dist/
+.dev.vars
+.wrangler/

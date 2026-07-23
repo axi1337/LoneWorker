@@ -55,6 +55,7 @@ LW.createConnection = function (onState) {
 
   let lastMessageAt = Date.now();
   let pollTimer = null;
+  let pingTimer = null;
   const STALE_MS = 45000;         // force reconnect if the socket goes silent this long
   const POLL_INTERVAL_MS = 5000;  // GET /api/state cadence while disconnected
 
@@ -108,13 +109,24 @@ LW.createConnection = function (onState) {
     if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   }
 
+  // App-level keepalive: the server replies "pong" (Node ws heartbeat, or the
+  // Cloudflare DO via setWebSocketAutoResponse), which keeps the liveness
+  // watchdog fed during quiet jobs without extra server load or DO wakeups.
+  function stopPing() { if (pingTimer) { clearInterval(pingTimer); pingTimer = null; } }
+  function startPing() {
+    stopPing();
+    pingTimer = setInterval(function () {
+      if (ws && ws.readyState === WebSocket.OPEN) { try { ws.send('ping'); } catch (e) {} }
+    }, 25000);
+  }
+
   function connect() {
     // Never stack sockets (e.g. a manual refresh racing the backoff timer).
     if (ws && (ws.readyState === WebSocket.CONNECTING || ws.readyState === WebSocket.OPEN)) return;
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
 
     const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-    ws = new WebSocket(protocol + '//' + location.host);
+    ws = new WebSocket(protocol + '//' + location.host + '/api/ws');
 
     ws.onopen = function () {
       disconnectedSince = null;
@@ -123,10 +135,12 @@ LW.createConnection = function (onState) {
       reconnectDelay = 1000;
       lastMessageAt = Date.now();
       stopPolling();
+      startPing();
     };
 
     ws.onmessage = function (event) {
       lastMessageAt = Date.now();
+      if (event.data === 'pong') return;
       try {
         onState(JSON.parse(event.data));
       } catch (e) {
@@ -136,6 +150,7 @@ LW.createConnection = function (onState) {
 
     ws.onclose = function () {
       if (!disconnectedSince) disconnectedSince = Date.now();
+      stopPing();
       updateConnectionError();
       startPolling();
       // Reconnect with backoff + jitter to avoid a thundering herd on restart.
