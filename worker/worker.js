@@ -72,7 +72,8 @@
       body: JSON.stringify({ pin: pin })
     })
     .then(function (res) {
-      if (!res.ok) throw new Error('bad pin');
+      if (res.status === 401) throw new Error('pin');
+      if (!res.ok) throw new Error('server');
       return res.json();
     })
     .then(function () {
@@ -81,7 +82,10 @@
       controlPanel.classList.remove('hidden');
       conn.connect();
     })
-    .catch(function () {
+    .catch(function (err) {
+      pinError.textContent = (err && err.message === 'pin')
+        ? 'Invalid PIN. Try again.'
+        : 'Can’t reach the server. Try again.';
       pinError.classList.remove('hidden');
       pinInput.value = '';
       pinInput.focus();
@@ -158,15 +162,15 @@
   function tick() {
     if (!currentState) return;
 
+    // Connection-loss escalation must keep running in every state.
     if (conn.isDisconnected()) conn.checkDisconnection();
 
-    // Elapsed
+    // Only these states have a live countdown; skip the per-second work otherwise.
     const s = currentState.status;
-    if (currentState.jobStartedAt && s !== 'inactive' && s !== 'finalizing' && s !== 'not-finalized') {
-      elapsedEl.textContent = LW.formatDuration(Date.now() - new Date(currentState.jobStartedAt).getTime());
-    } else {
-      elapsedEl.textContent = '--:--:--';
-    }
+    if (s !== 'in-job' && s !== 'check-in-due' && s !== 'finalizing') return;
+
+    // Elapsed
+    elapsedEl.textContent = LW.computeElapsed(currentState) || '--:--:--';
 
     // Next check-in countdown + check-in button state
     const checkin = LW.computeCheckInCountdown(currentState);
@@ -303,8 +307,19 @@
       panicFill.style.width = '100%';
       panicLabel.textContent = 'SENDING...';
       apiPost('/api/panic')
-        .catch(function (err) { alert('Failed to send panic: ' + err.message); });
+        .catch(function (err) {
+          resetPanicButton();
+          panicLabel.textContent = '⚠ FAILED — HOLD TO RETRY';
+          alert('Failed to send panic: ' + err.message);
+        });
     }, 3000);
+  }
+
+  function resetPanicButton() {
+    panicFill.classList.remove('filling');
+    panicFill.style.width = '0';
+    btnPanic.classList.remove('panic-active');
+    panicLabel.innerHTML = '&#9888; HOLD FOR E-STOP';
   }
 
   function cancelPanicHold(e) {
@@ -317,10 +332,7 @@
       clearInterval(panicCountdownInterval);
       panicCountdownInterval = null;
     }
-    panicFill.classList.remove('filling');
-    panicFill.style.width = '0';
-    btnPanic.classList.remove('panic-active');
-    panicLabel.innerHTML = '&#9888; HOLD FOR E-STOP';
+    resetPanicButton();
   }
 
   btnPanic.addEventListener('pointerdown', startPanicHold);

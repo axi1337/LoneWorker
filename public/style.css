@@ -135,13 +135,37 @@
 }
 
 
+/* ── Audio-enable notice ── */
+.sound-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 90;
+  padding: 10px 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.sound-notice:hover {
+  color: var(--text-bright);
+  border-color: var(--text-dim);
+}
+
+
 /* ── Responsive ── */
 @media (max-width: 480px) {
   .header-title { font-size: 15px; }
   .header-sub { display: none; }
   .status-text { font-size: 20px; }
   .readout-value { font-size: 16px; }
-  .alarm-message { font-size: 22px; }
   .dashboard { padding: 0 10px; }
   .panel { padding: 14px; }
 }

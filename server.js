@@ -338,8 +338,26 @@ app.post('/api/reset', requirePin, function (req, res) {
 // ─── WebSocket handling ──────────────────────────────────────────────
 
 wss.on('connection', function (ws) {
+  ws.isAlive = true;
+  ws.on('pong', function () { ws.isAlive = true; });
+  ws.on('error', function () {});   // ignore per-socket errors so they can't crash the server
   ws.send(JSON.stringify(state));
 });
+
+// Heartbeat: reap half-open sockets and re-broadcast state so browser clients
+// (which can't observe protocol pongs) have traffic to watch and re-sync any
+// missed update. Negligible cost, even when idle.
+const HEARTBEAT_MS = 20000;
+const heartbeat = setInterval(function () {
+  wss.clients.forEach(function (client) {
+    if (client.isAlive === false) { return client.terminate(); }
+    client.isAlive = false;
+    try { client.ping(); } catch (e) {}
+  });
+  broadcast();
+}, HEARTBEAT_MS);
+
+wss.on('close', function () { clearInterval(heartbeat); });
 
 // ─── Start server ────────────────────────────────────────────────────
 

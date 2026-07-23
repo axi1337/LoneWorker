@@ -73,12 +73,6 @@
       <p class="log-empty" id="log-empty">No check-ins yet.</p>
     </section>
 
-    <!-- ── Alarm panel (inline, shown in dashboard flow) ── -->
-    <section class="panel alarm-panel hidden" id="alarm-panel">
-      <div class="panel-label">&#9888; ALARM</div>
-      <div class="alarm-message" id="alarm-message">ALERT</div>
-    </section>
-
     <!-- ── Inactive / offline panel ── -->
     <section class="panel offline-panel" id="offline-panel">
       <div class="panel-label">STANDBY</div>
@@ -98,6 +92,9 @@
 
   <audio id="alarm-audio" src="/sounds/alarm.wav" loop preload="auto"></audio>
   <audio id="ack-audio" src="/sounds/ack.wav" preload="auto"></audio>
+
+  <!-- Audio-enable notice (shown until the first user gesture unlocks autoplay) -->
+  <button type="button" class="sound-notice hidden" id="sound-notice"></button>
 
   <script src="/shared.js"></script>
   <script src="public.js"></script>

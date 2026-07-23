@@ -20,8 +20,6 @@
   const logEmpty       = document.getElementById('log-empty');
   const finalizePanel  = document.getElementById('finalize-panel');
   const finalizeCount  = document.getElementById('finalize-countdown');
-  const alarmPanel     = document.getElementById('alarm-panel');
-  const alarmMessage   = document.getElementById('alarm-message');
   const offlinePanel   = document.getElementById('offline-panel');
   const alarmOverlay   = document.getElementById('alarm-overlay');
   const alarmOverTitle = document.getElementById('alarm-overlay-title');
@@ -29,11 +27,13 @@
   const alarmAck       = document.getElementById('alarm-ack');
   const alarmAudio     = document.getElementById('alarm-audio');
   const ackAudio       = document.getElementById('ack-audio');
+  const soundNotice    = document.getElementById('sound-notice');
 
   let currentState = null;
   let alarmAcknowledged = false;
+  let audioUnlocked = false;
 
-  const PANEL_IDS = ['info-panel', 'log-panel', 'finalize-panel', 'alarm-panel', 'offline-panel'];
+  const PANEL_IDS = ['info-panel', 'log-panel', 'finalize-panel', 'offline-panel'];
 
   const headerEls = {
     ledGreen: ledGreen,
@@ -61,7 +61,7 @@
     var prevAlarm = prevState && isAlarmState(prevState.status);
     var nowAlarm = isAlarmState(state.status);
 
-    if (nowAlarm && !prevAlarm) {
+    if (nowAlarm && (!prevAlarm || (prevState && prevState.status !== state.status))) {
       alarmAcknowledged = false;
     }
 
@@ -145,15 +145,15 @@
   function tick() {
     if (!currentState) return;
 
+    // Connection-loss escalation must keep running in every state.
     if (conn.isDisconnected()) conn.checkDisconnection();
 
-    // Elapsed time since job started
+    // Only these states have a live countdown; skip the per-second work otherwise.
     const s = currentState.status;
-    if (currentState.jobStartedAt && s !== 'inactive' && s !== 'finalizing') {
-      elapsedEl.textContent = LW.formatDuration(Date.now() - new Date(currentState.jobStartedAt).getTime());
-    } else {
-      elapsedEl.textContent = '--:--:--';
-    }
+    if (s !== 'in-job' && s !== 'check-in-due' && s !== 'finalizing') return;
+
+    // Elapsed time since job started
+    elapsedEl.textContent = LW.computeElapsed(currentState) || '--:--:--';
 
     // Next check-in countdown
     const checkin = LW.computeCheckInCountdown(currentState);
@@ -197,8 +197,12 @@
   function playAlarm() {
     try {
       alarmAudio.currentTime = 0;
-      alarmAudio.play().catch(function () {});
-    } catch (e) { /* ignore */ }
+      alarmAudio.play().catch(function () {
+        showSoundNotice('⚠ SOUND BLOCKED — click anywhere to enable');
+      });
+    } catch (e) {
+      showSoundNotice('⚠ SOUND BLOCKED — click anywhere to enable');
+    }
   }
 
   function stopAlarm() {
@@ -219,6 +223,37 @@
       ackAudio.play().catch(function () {});
     } catch (e) { /* ignore */ }
   });
+
+  // ── Audio unlock (browsers block autoplay until a user gesture) ──
+  // The public monitor is passive, so prime audio on first interaction and
+  // show a visible notice until then — an alarm must never be silent.
+  function showSoundNotice(text) {
+    if (!soundNotice) return;
+    soundNotice.textContent = text;
+    soundNotice.classList.remove('hidden');
+  }
+  function hideSoundNotice() {
+    if (soundNotice) soundNotice.classList.add('hidden');
+  }
+  function unlockAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    document.removeEventListener('click', unlockAudio);
+    document.removeEventListener('keydown', unlockAudio);
+    document.removeEventListener('touchstart', unlockAudio);
+    hideSoundNotice();
+    if (currentState && isAlarmState(currentState.status) && !alarmAcknowledged) {
+      playAlarm();  // an alarm is already active — start it under this gesture
+    } else {
+      [alarmAudio, ackAudio].forEach(function (a) {
+        try { a.play().then(function () { a.pause(); a.currentTime = 0; }).catch(function () {}); } catch (e) {}
+      });
+    }
+  }
+  document.addEventListener('click', unlockAudio);
+  document.addEventListener('keydown', unlockAudio);
+  document.addEventListener('touchstart', unlockAudio, { passive: true });
+  showSoundNotice('🔊 Click anywhere to enable alarm sound');
 
   conn.connect();
   setInterval(tick, 1000);
